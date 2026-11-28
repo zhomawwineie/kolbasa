@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOIR — Коллекция премиальных мясных изделий</title>
+<meta name="description" content="NOIR — демонстрационный интерактивный 3D-сайт вымышленного бренда премиальной сырокопчёной колбасы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Manrope:wght@300;400;500&subset=cyrillic&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080808;--bg2:#141414;--red:#B51F2A;--metal:#B9B5AE;--text:#F3F0EB;--line:rgba(185,181,174,.22);
+--disp:'Oswald','Arial Narrow',Impact,sans-serif;--body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;--pad:clamp(20px,4vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:auto}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-weight:300;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--red);outline-offset:4px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y;display:block}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(8,8,8,.85) 100%)}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) var(--pad) 20px;transition:background .5s,padding .5s,backdrop-filter .5s}
+header.s{background:rgba(8,8,8,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--disp);font-weight:900;font-size:26px;letter-spacing:.2em}
+nav{display:flex;gap:clamp(14px,2.6vw,38px);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+nav a{position:relative;padding:4px 0;color:var(--metal);transition:color .3s}
+nav a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+nav a:hover,nav a.on{color:var(--text)}nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
+main{position:relative;z-index:5}
+.panel{min-height:100vh;min-height:100svh;padding:120px var(--pad) 90px;display:flex;align-items:center;position:relative}
+.panel.r{justify-content:flex-end}
+.copy{max-width:420px}
+.tag{font-size:12px;letter-spacing:.22em;color:var(--red);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.tag::before{content:"";width:40px;height:1px;background:var(--red)}
+h2{font-family:var(--disp);font-weight:900;font-size:clamp(46px,7vw,104px);line-height:.88;letter-spacing:.01em;text-transform:uppercase;margin-bottom:22px}
+.copy p{color:#cfcac2;margin-bottom:14px}
+.demo{font-size:11px;letter-spacing:.14em;color:var(--metal);text-transform:uppercase;opacity:.7;margin-top:18px}
+.rows{list-style:none;margin-top:10px}
+.rows li{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rows li span:first-child{color:var(--metal)}.rows li span:last-child{text-align:right}
+/* HERO */
+#hero{align-items:stretch;justify-content:space-between;padding-top:110px}
+.top-label{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;color:var(--metal);white-space:nowrap;text-transform:uppercase}
+.hl{align-self:center;max-width:min(560px,46vw)}
+.hl h1{font-family:var(--disp);font-weight:900;font-size:clamp(54px,8.4vw,150px);line-height:.84;text-transform:uppercase;letter-spacing:.005em;margin-bottom:26px}
+.hl h1 .ln{display:block;overflow:hidden;padding-bottom:.04em}.hl h1 .ln i{display:block;font-style:normal;transform:translateY(105%)}
+.hl p{max-width:320px;color:#cfcac2}
+.info{align-self:center;width:230px;display:flex;flex-direction:column;gap:0}
+.info button{all:unset;cursor:pointer;display:block;padding:16px 0;border-top:1px solid var(--line);font-size:13px;letter-spacing:.06em}
+.info button:last-child{border-bottom:1px solid var(--line)}
+.info b{font-family:var(--disp);font-weight:600;font-size:22px;display:block;line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
+.info em{font-style:normal;display:block;max-height:0;overflow:hidden;opacity:0;color:var(--metal);transition:max-height .5s,opacity .5s,margin .5s}
+.info button:hover em,.info button:focus-visible em,.info button.open em{max-height:80px;opacity:1;margin-top:6px}
+.info button:hover b,.info button.open b{color:var(--red)}
+.scroll{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;letter-spacing:.3em;color:var(--metal)}
+.scroll i{width:1px;height:54px;background:var(--line);position:relative;overflow:hidden}
+.scroll i::after{content:"";position:absolute;left:0;top:-100%;width:1px;height:100%;background:var(--red);animation:sl 2.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes sl{to{top:100%}}
+/* HOTSPOTS */
+.hs{position:fixed;left:0;top:0;z-index:8;pointer-events:none;opacity:0;will-change:transform}
+.hs button{all:unset;pointer-events:auto;cursor:pointer;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;position:absolute}
+.hs button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(181,31,42,.6);animation:pu 2.4s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 14px rgba(181,31,42,0)}100%{box-shadow:0 0 0 0 rgba(181,31,42,0)}}
+.hs .lb{position:absolute;left:0;top:0;width:200px;pointer-events:none;opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(var(--dx),var(--dy)) scale(.96)}
+.hs .lb::before{content:"";position:absolute;left:calc(var(--dx)*-1);top:calc(var(--dy)*-1);width:0;height:1px;background:var(--red);transition:width .5s}
+.hs .lb h4{font-family:var(--disp);font-weight:600;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--red);padding-bottom:4px;margin-bottom:6px;background:rgba(8,8,8,.6);backdrop-filter:blur(6px)}
+.hs .lb p{font-size:13px;line-height:1.45;color:#cfcac2;background:rgba(8,8,8,.6);backdrop-filter:blur(6px)}
+.hs.show .lb,.hs:hover .lb{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1)}
+/* FINAL */
+#final{flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding-bottom:12vh}
+#final h2{font-size:clamp(44px,9vw,150px);max-width:12ch;margin-bottom:34px}
+.btn{all:unset;cursor:pointer;position:relative;display:inline-block;padding:18px 44px;border:1px solid var(--red);font-size:13px;letter-spacing:.3em;overflow:hidden;transition:color .4s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--red);transform:translateY(101%);transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:-1}
+.btn:hover::before,.btn:focus-visible::before{transform:none}
+footer{position:relative;z-index:5;padding:26px var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;letter-spacing:.14em;color:var(--metal);background:var(--bg)}
+/* CURSOR */
+.cur,.ring{position:fixed;left:0;top:0;z-index:100;pointer-events:none;border-radius:50%;opacity:0}
+.cur{width:6px;height:6px;margin:-3px;background:var(--red)}
+.ring{width:38px;height:38px;margin:-19px;border:1px solid rgba(243,240,235,.5);transition:width .3s,height .3s,margin .3s,border-color .3s}
+.ring.big{width:70px;height:70px;margin:-35px;border-color:var(--red)}
+@media(hover:hover) and (pointer:fine){body.cc,body.cc *{cursor:none!important}}
+/* LOADER / FALLBACK */
+#load{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;font-family:var(--disp);font-weight:900;letter-spacing:.4em;font-size:28px}
+#load i{display:block;height:1px;background:var(--red);margin-top:14px;width:0;transition:width 1s}
+#fb{display:none;position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 50%,#3a0d11 0%,var(--bg) 65%);place-items:center;text-align:center;font-family:var(--disp);font-size:clamp(60px,14vw,200px);font-weight:900;letter-spacing:.2em;color:rgba(243,240,235,.08)}
+.nogl #fb{display:grid}.nogl #gl{display:none}
+@media(max-width:860px){
+ nav{font-size:10px;gap:12px}nav a:nth-child(n+4){display:none}
+ #hero{flex-direction:column;justify-content:flex-end;gap:18px;padding-bottom:110px}
+ .hl{max-width:100%;align-self:flex-start}.hl h1{font-size:clamp(46px,15vw,90px)}
+ .info{width:100%;flex-direction:row;gap:12px}.info button{flex:1;border-bottom:1px solid var(--line);padding:10px 0}.info b{font-size:14px}.info em{display:none}
+ .top-label{top:82px;font-size:10px;letter-spacing:.22em}
+ .panel{align-items:flex-end;padding-bottom:70px}.panel.r{justify-content:flex-start}
+ .copy{max-width:100%;background:linear-gradient(transparent,rgba(8,8,8,.85) 22%);padding-top:30px;margin:0 calc(var(--pad)*-1);padding-left:var(--pad);padding-right:var(--pad)}
+ .scroll{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.grain{display:none}.hl h1 .ln i{transform:none}}
+</style>
+</head>
+<body>
+<div id="load"><div>NOIR<i id="lb"></i></div></div>
+<canvas id="gl" aria-label="Интерактивная 3D-модель колбасы NOIR" role="img"></canvas>
+<div id="fb" aria-hidden="true">NOIR</div>
+<div class="vig"></div><div class="grain"></div>
+<div class="cur"></div><div class="ring"></div>
+
+<header id="hd">
+ <a class="logo" href="#hero" data-go>NOIR</a>
+ <nav aria-label="Основная навигация">
+  <a href="#product" data-go>Продукт</a><a href="#craft" data-go>Мастерство</a><a href="#ingredients" data-go>Состав</a><a href="#brand" data-go>Бренд</a>
+ </nav>
+</header>
+
+<div class="hs" data-i="0" style="--dx:-230px;--dy:-120px"><button aria-label="Текстура"></button><div class="lb" style="--dx:-230px;--dy:-120px"><h4>Текстура</h4><p>Матовая оболочка с естественным белым налётом благородной плесени.</p></div></div>
+<div class="hs" data-i="1" style="--dx:30px;--dy:-150px"><button aria-label="Состав"></button><div class="lb" style="--dx:30px;--dy:-150px"><h4>Состав</h4><p>Мраморный срез: мясо, шпик, перец и специи.</p></div></div>
+<div class="hs" data-i="2" style="--dx:-60px;--dy:130px"><button aria-label="Технология"></button><div class="lb" style="--dx:-60px;--dy:130px"><h4>Технология</h4><p>Перевязка бечёвкой вручную и медленное сухое созревание.</p></div></div>
+<div class="hs" data-i="3" style="--dx:30px;--dy:110px"><button aria-label="Качество"></button><div class="lb" style="--dx:30px;--dy:110px"><h4>Качество</h4><p>Каждая партия проходит выдержку и дегустационный контроль (демо).</p></div></div>
+
+<main>
+ <section id="hero" class="panel">
+  <div class="top-label">NOIR / Коллекция премиальных мясных изделий</div>
+  <div class="hl">
+   <h1 aria-label="Вкус, который имеет характер."><span class="ln"><i>Вкус,</i></span><span class="ln"><i>который</i></span><span class="ln"><i>имеет</i></span><span class="ln"><i>характер.</i></span></h1>
+   <p>Искусство традиционного производства. Отборные ингредиенты. Выразительный вкус.</p>
+  </div>
+  <div class="info">
+   <button><b>100% выбранное мясо</b><em>Демонстрационная характеристика.</em></button>
+   <button><b>Традиционная технология</b><em>Ручная работа и долгое созревание.</em></button>
+   <button><b>Премиальная коллекция</b><em>Ограниченные партии под номером.</em></button>
+  </div>
+  <div class="scroll"><span>ЛИСТАЙТЕ, ЧТОБЫ УЗНАТЬ БОЛЬШЕ</span><i></i></div>
+ </section>
+
+ <section id="product" class="panel">
+  <div class="copy"><div class="tag">Раздел 01 — Продукт</div>
+   <h2>NOIR<br>Ресерва</h2>
+   <p>Сырокопчёная колбаса тёмного посола. Плотный мраморный срез, глубокий аромат дыма и перца, долгое послевкусие.</p>
+   <p>Один продукт, сделанный так, как будто других нет.</p>
+   <div class="demo">Вымышленный продукт</div></div>
+ </section>
+
+ <section id="craft" class="panel r">
+  <div class="copy"><div class="tag">Раздел 02 — Мастерство</div>
+   <h2>Время — главный ингредиент</h2>
+   <p>Мясо вручную подбирают и солят, набивают в натуральную оболочку, перевязывают бечёвкой и оставляют созревать в прохладе.</p>
+   <p>Дым, сухой воздух и терпение. Ничего не ускоряем.</p></div>
+ </section>
+
+ <section id="ingredients" class="panel">
+  <div class="copy"><div class="tag">Раздел 03 — Состав</div>
+   <h2>Состав</h2>
+   <ul class="rows"><li><span>Говядина</span><span>62%</span></li><li><span>Свиная лопатка</span><span>28%</span></li><li><span>Шпик</span><span>8%</span></li><li><span>Соль, перец, чеснок, вино</span><span>2%</span></li></ul>
+   <div class="demo">Состав вымышленный, демонстрационный</div></div>
+ </section>
+
+ <section id="details" class="panel r">
+  <div class="copy"><div class="tag">Раздел 04 — Детали</div>
+   <h2>Детали</h2>
+   <ul class="rows"><li><span>Вес</span><span>350 г</span></li><li><span>Тип</span><span>Сырокопчёная</span></li><li><span>Хранение</span><span>+2…+6 °C, тёмное место</span></li><li><span>Белки / 100 г</span><span>28 г</span></li><li><span>Жиры / 100 г</span><span>34 г</span></li><li><span>Энергия / 100 г</span><span>420 ккал</span></li></ul>
+   <div class="demo">Все значения демонстрационные</div></div>
+ </section>
+
+ <section id="brand" class="panel">
+  <div class="copy"><div class="tag">Раздел 05 — Бренд</div>
+   <h2>Дом NOIR</h2>
+   <p>NOIR — вымышленная мастерская, основанная в 1974 году в горной деревне. Три поколения мастеров, один рецепт и подвал, где время идёт медленнее.</p>
+   <p>Мы делаем немного. Поэтому каждая палка — событие.</p>
+   <div class="demo">История бренда вымышлена</div></div>
+ </section>
+
+ <section id="final" class="panel">
+  <div class="tag" style="justify-content:center">Раздел 06 — Финал</div>
+  <h2>Откройте вкус NOIR.</h2>
+  <button class="btn" id="explore">СМОТРЕТЬ КОЛЛЕКЦИЮ</button>
+ </section>
+</main>
+<footer><span>© NOIR — демонстрационный проект</span><span>Все данные и бренд вымышлены</span><label class="up" style="cursor:pointer;border-bottom:1px solid var(--red)">Загрузить фото колбасы (PNG без фона)<input id="up" type="file" accept="image/png,image/webp,image/jpeg" hidden></label></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+'use strict';
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+var $=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var lb=document.getElementById('lb'),load=document.getElementById('load');
+lb.style.width='60%';
+function hideLoad(){lb.style.width='100%';setTimeout(function(){load.style.transition='opacity .8s';load.style.opacity='0';setTimeout(function(){load.remove()},850)},350)}
+
+/* ---------- UI (works without 3D) ---------- */
+var hd=document.getElementById('hd');
+function goTo(id){var el=document.querySelector(id);if(el)window.scrollTo({top:el.offsetTop,behavior:RM?'auto':'smooth'})}
+$('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();goTo(a.getAttribute('href'))})});
+var secs=$('main .panel'),navA=$('nav a');
+function onScroll(){hd.classList.toggle('s',scrollY>40);var y=scrollY+innerHeight*.5;secs.forEach(function(s){if(y>=s.offsetTop&&y<s.offsetTop+s.offsetHeight)navA.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+s.id)})})}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+$('.info button').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('open')})});
+var hsEls=$('.hs');
+hsEls.forEach(function(h){var b=h.querySelector('button');b.addEventListener('click',function(){h.classList.toggle('show')})});
+
+/* cursor */
+var mx=0,my=0,cx=0,cy=0,cur=$('.cur')[0],ring=$('.ring')[0];
+if(fine){document.body.classList.add('cc');cur.style.opacity=ring.style.opacity=1;
+ addEventListener('pointermove',function(e){cur.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';mx=e.clientX;my=e.clientY});
+ document.addEventListener('pointerover',function(e){ring.classList.toggle('big',!!e.target.closest('a,button'))});}
+
+/* ---------- 3D ---------- */
+var canvas=document.getElementById('gl'),renderer,state={ok:false};
+function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}}
+function fail(){document.documentElement.classList.add('nogl');hideLoad();reveal()}
+function reveal(){$('.hl h1 .ln i').forEach(function(i){i.style.transform='none'})}
+
+if(!window.THREE||!webgl()){fail();return}
+try{ init() }catch(err){console.warn('3D init failed:',err.message);fail()}
+
+function init(){
+var mobile=innerWidth<860;
+renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,60);cam.position.set(0,0,10);
+
+/* lights */
+scene.add(new THREE.AmbientLight(0x2a2020,.7));
+var key=new THREE.DirectionalLight(0xfff0e0,2.1);key.position.set(-3,5,6);scene.add(key);
+var rimR=new THREE.PointLight(0xB51F2A,7,18);rimR.position.set(5,-1,-3);scene.add(rimR);
+var rimL=new THREE.PointLight(0xB51F2A,4,16);rimL.position.set(-6,2,-3);scene.add(rimL);
+var top=new THREE.SpotLight(0xffffff,3,20,.6,.8);top.position.set(0,7,2);scene.add(top);
+var fill=new THREE.DirectionalLight(0x8899aa,.35);fill.position.set(4,-3,5);scene.add(fill);
+
+/* skin texture (procedural) */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function skinTex(){
+ var W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+ var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4a1a16');gr.addColorStop(.5,'#5d211b');gr.addColorStop(1,'#3e1612');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ var i,x,y;
+ for(i=0;i<260;i++){x=rnd(0,W);y=rnd(0,H);var r=rnd(20,90);var rg=g.createRadialGradient(x,y,0,x,y,r);var d=Math.random()<.5;rg.addColorStop(0,d?'rgba(30,10,8,.35)':'rgba(120,50,40,.25)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
+ for(i=0;i<9000;i++){x=rnd(0,W);y=rnd(0,H);g.fillStyle='rgba(236,230,218,'+rnd(.03,.16)+')';g.beginPath();g.arc(x,y,rnd(.6,3),0,6.3);g.fill()}
+ for(i=0;i<700;i++){x=rnd(0,W);y=rnd(0,H);g.fillStyle='rgba(215,175,160,'+rnd(.15,.4)+')';g.beginPath();g.ellipse(x,y,rnd(1.5,5),rnd(1,3.5),rnd(0,3),0,6.3);g.fill()}
+ for(i=0;i<500;i++){g.strokeStyle='rgba(20,6,5,'+rnd(.1,.35)+')';g.lineWidth=rnd(.5,1.6);x=rnd(0,W);y=rnd(0,H);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-30,30),y+rnd(-6,6));g.stroke()}
+ var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+function bumpTex(){
+ var c=document.createElement('canvas');c.width=512;c.height=256;var g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,512,256);
+ for(var i=0;i<5000;i++){var v=Math.random()<.5?60:200;g.fillStyle='rgba('+v+','+v+','+v+',.25)';g.beginPath();g.arc(rnd(0,512),rnd(0,256),rnd(.5,3),0,6.3);g.fill()}
+ var t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t}
+
+/* sausage body: lathe + casing wrinkles */
+var L=6,R=.72,pts=[],N=120,k;
+function prof(t){return R*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(t),9)))*(1+.05*Math.cos(t*1.57)-.03*t)}
+for(k=0;k<=N;k++){var tt=-1+2*k/N;pts.push(new THREE.Vector2(prof(tt)+.0001,tt*L/2))}
+var geo=new THREE.LatheGeometry(pts,96);
+var pos=geo.attributes.position,uv=geo.attributes.uv;
+for(k=0;k<pos.count;k++){var px=pos.getX(k),py=pos.getY(k),pz=pos.getZ(k),ang=Math.atan2(pz,px),rr=Math.hypot(px,pz);
+ var tn=py/(L/2);var w=1-Math.pow(Math.abs(tn),8);
+ var d=(Math.sin(ang*6+py*2.3)*.012+Math.sin(ang*11-py*5.1)*.006+Math.sin(py*9+ang*3)*.005)*w;
+ pos.setXYZ(k,Math.cos(ang)*(rr+d),py,Math.sin(ang)*(rr+d))}
+geo.computeVertexNormals();
+var mat=new THREE.MeshPhysicalMaterial({map:skinTex(),bumpMap:bumpTex(),bumpScale:2.2,roughness:.62,metalness:0,clearcoat:.18,clearcoatRoughness:.5,sheen:0,color:0xffffff});
+mat.map.repeat.set(2,1);bumpMap_rep();function bumpMap_rep(){mat.bumpMap.repeat.set(2,1)}
+var body=new THREE.Mesh(geo,mat);body.rotation.z=Math.PI/2;
+var grp=new THREE.Group();grp.add(body);
+
+/* twine, knots, loop */
+var twM=new THREE.MeshStandardMaterial({color:0xb99a6a,roughness:.9});
+[-1,1].forEach(function(s){
+ var yy=s*(L/2-.06),tr=prof(yy/(L/2));
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(tr+.012,.03,8,32),twM);ring.rotation.y=Math.PI/2;ring.position.x=s*(L/2-.06);grp.add(ring);
+ var kn=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),mat);kn.scale.set(1.5,.8,.8);kn.position.x=s*(L/2+.02);grp.add(kn)});
+var loop=new THREE.Mesh(new THREE.TorusGeometry(.42,.022,8,40),twM);loop.position.x=L/2+.42;loop.rotation.set(0,0,0);grp.add(loop);
+/* cut-face disc hint (ingredient hotspot uses it) */
+var fatM=new THREE.MeshStandardMaterial({color:0xe8d9c8,roughness:.8});
+grp.scale.setScalar(1);scene.add(grp);
+/* real photo mode */
+var photo=null;
+function usePhoto(url){new THREE.TextureLoader().load(url,function(tx){tx.encoding=THREE.sRGBEncoding;tx.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ var a=tx.image.width/tx.image.height,w=6.6,h=w/a;if(h>3.4){h=3.4;w=h*a}
+ if(photo){grp.remove(photo);photo.geometry.dispose()}
+ photo=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
+ grp.add(photo);grp.children.forEach(function(c){c.visible=(c===photo)})},undefined,function(){})}
+window.__noirPhoto=usePhoto;
+var up=document.getElementById('up');
+if(up)up.addEventListener('change',function(){var f=up.files&&up.files[0];if(f)usePhoto(URL.createObjectURL(f))});
+if(location.protocol.indexOf('http')===0){var im=new Image();im.onload=function(){usePhoto('assets/sausage.png')};im.src='assets/sausage.png'}
+
+
+/* hotspot anchors in group space */
+var anch=[[-1.4,.62,.35],[.6,.68,.1],[L/2-.1,.5,.2],[-2.4,-.5,.5]].map(function(a){return new THREE.Vector3(a[0],a[1],a[2])});
+
+/* dust motes */
+var pc=mobile?70:160,pg=new THREE.BufferGeometry(),pa=new Float32Array(pc*3);
+for(k=0;k<pc;k++){pa[k*3]=rnd(-8,8);pa[k*3+1]=rnd(-5,5);pa[k*3+2]=rnd(-4,3)}
+pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+var motes=new THREE.Points(pg,new THREE.PointsMaterial({color:0xB9B5AE,size:.03,transparent:true,opacity:.45,depthWrite:false}));scene.add(motes);
+
+/* scroll poses: x,y,scale,rx,ry,rz,camZ  (desktop) */
+var PD=[[0,0,1.18,.1,-.35,.06,10],[2.5,0,.84,.0,.75,.12,10],[-2.5,0,.84,.3,-.9,-.18,10],[2.6,0,.84,.9,.3,.2,9.4],[2.9,0,.78,0,-.2,Math.PI/2+.1,10.5],[-2.6,0,.84,-.3,2.4,.1,10],[0,.35,1.1,.1,Math.PI*2+.25,.05,10]];
+var PM=[[0,1.1,.66,.1,-.35,.06,10],[0,1.5,.62,0,.75,.12,10],[0,1.5,.62,.3,-.9,-.18,10],[0,1.5,.62,.9,.3,.2,10],[0,1.4,.6,0,-.2,Math.PI/2+.1,11],[0,1.5,.62,-.3,2.4,.1,10],[0,1.3,.7,.1,Math.PI*2+.25,.05,10]];
+var P=mobile?PM:PD,cur_p=0,tgt_p=0;
+var NP=P.length;
+function pose(p){var i=Math.min(NP-2,Math.floor(p)),f=p-i,e=f*f*(3-2*f),a=P[i],b=P[i+1],o=[];for(var j=0;j<7;j++)o.push(a[j]+(b[j]-a[j])*e);return o}
+
+/* interaction state with spring inertia */
+var m={x:0,y:0,tx:0,ty:0,last:0},sp={ry:0,rx:0,vy:0,vx:0},zoom=0,spin=0;
+function setM(e){m.tx=(e.clientX/innerWidth-.5)*2;m.ty=(e.clientY/innerHeight-.5)*2;m.last=performance.now()}
+addEventListener('pointermove',setM,{passive:true});
+addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')setM(e)},{passive:true});
+addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')m.last=0});
+addEventListener('pointerleave',function(){m.last=0});
+
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
+ var asp=w/h;cam.fov=asp<.8?44:32;cam.updateProjectionMatrix()}
+addEventListener('resize',function(){var nm=innerWidth<860;if(nm!==mobile){location.reload();return}resize()});resize();
+
+document.getElementById('explore').addEventListener('click',function(){spin=RM?0:.5});
+
+var v3=new THREE.Vector3(),t0=performance.now(),intro=RM?1:0,prev=t0;
+function frame(now){
+ requestAnimationFrame(frame);
+ var dt=Math.min(.05,(now-prev)/1000);prev=now;var t=(now-t0)/1000;
+ tgt_p=Math.max(0,Math.min(NP-1,scrollY/innerHeight));
+ cur_p+=(tgt_p-cur_p)*(RM?1:1-Math.pow(.0005,dt));
+ var q=pose(cur_p);
+ /* idle return */
+ var idle=now-m.last>1400;if(idle){m.tx*=Math.pow(.2,dt);m.ty*=Math.pow(.2,dt)}
+ m.x+=(m.tx-m.x)*(1-Math.pow(.01,dt));m.y+=(m.ty-m.y)*(1-Math.pow(.01,dt));
+ var amp=RM?.15:1;
+ var tryv=m.x*.55*amp,trxv=m.y*.3*amp;
+ sp.vy+=((tryv-sp.ry)*30-sp.vy*7)*dt;sp.ry+=sp.vy*dt;
+ sp.vx+=((trxv-sp.rx)*30-sp.vx*7)*dt;sp.rx+=sp.vx*dt;
+ if(spin>.001){sp.ry+=spin*dt*12;spin*=Math.pow(.25,dt)}
+ /* zoom toward cursor proximity */
+ var near=1-Math.min(1,Math.hypot(m.x,m.y*1.2)),zt=idle?0:near;zoom+=(zt-zoom)*(1-Math.pow(.02,dt));
+ intro+=(1-intro)*(1-Math.pow(.15,dt));
+ var iv=RM?1:intro;
+ grp.position.set(q[0]+m.x*.12,q[1]+(RM?0:Math.sin(t*.8)*.06)-m.y*.08,0);
+ grp.scale.setScalar(q[2]*(.7+.3*iv));
+ grp.rotation.set((q[3]+sp.rx)*(photo?.5:1),(q[4]+sp.ry+(1-iv)*1.1)*(photo?.12:1),q[5]);
+ cam.position.z=q[6]*(1-.07*zoom);
+ rimR.intensity=6+Math.sin(t*1.3)*1.2;rimR.position.y=-1+m.y*-1.5;rimL.position.x=-6+m.x*2;
+ if(!RM)motes.rotation.y=t*.02,motes.position.y=Math.sin(t*.3)*.15;
+ /* hotspots */
+ var vis=Math.max(0,1-Math.abs(cur_p-0)*1.6),vis2=Math.max(vis,Math.max(0,1-Math.abs(cur_p-1)*2.5)*.0);
+ grp.updateMatrixWorld();
+ for(var i=0;i<hsEls.length;i++){v3.copy(anch[i]).applyMatrix4(grp.matrixWorld).project(cam);
+  var sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight;
+  hsEls[i].style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px)';
+  hsEls[i].style.opacity=vis2*iv;hsEls[i].style.pointerEvents=vis2>.5?'auto':'none'}
+ /* custom cursor ring lag */
+ if(fine){cx+=(mx-cx)*(1-Math.pow(.002,dt));cy+=(my-cy)*(1-Math.pow(.002,dt));ring.style.transform='translate('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px)'}
+ renderer.render(scene,cam)}
+renderer.compile(scene,cam);
+requestAnimationFrame(frame);state.ok=true;
+
+/* intro + reveals */
+canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();document.documentElement.classList.add('nogl')});
+hideLoad();
+if(window.gsap&&window.ScrollTrigger&&!RM){
+ gsap.registerPlugin(ScrollTrigger);
+ var tl=gsap.timeline({delay:.5});
+ tl.to('.hl h1 .ln i',{y:0,duration:1.2,ease:'expo.out',stagger:.1})
+   .from('.hl p,.top-label,.info button',{opacity:0,y:20,duration:1,stagger:.08,ease:'power3.out'},'-=.7')
+   .from('header',{opacity:0,y:-20,duration:1},'-=.9');
+ $('.panel:not(#hero) .copy').forEach(function(c){gsap.from(c.children,{scrollTrigger:{trigger:c,start:'top 80%'},opacity:0,y:36,duration:1.1,stagger:.1,ease:'power3.out'})});
+ $('.rows li').forEach(function(li,i){gsap.from(li,{scrollTrigger:{trigger:li,start:'top 92%'},opacity:0,x:-14,duration:.8,delay:i*.04,ease:'power2.out'})});
+}else{reveal()}
+}
+})();
+</script>
+</body>
+</html>
